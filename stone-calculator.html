@@ -1,0 +1,57 @@
+<!doctype html><html lang="th"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Stone → Block Calculator · Albion Tools</title><link rel="icon" href="favicon.png"><link rel="stylesheet" href="theme.css?v=dark1"><style>
+.intro{max-width:800px}.stone-table{min-width:620px}.stone-table input{width:100%;min-width:80px;max-width:140px}.disabled-cell{color:#727980;text-align:center}.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.stats strong{display:block;font-size:28px;color:var(--text)}.stats article{padding:18px;background:#181b1e;border:1px solid var(--line);border-radius:10px}.stats span,.stats small{font-size:12px;color:var(--muted)}.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:20px}.callout{border-left:3px solid var(--accent);padding:8px 18px;background:#23262a}.stock-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}.stock-grid label{display:flex;flex-direction:column;gap:7px}summary{cursor:pointer;color:var(--accent)}#purchases{padding-left:22px}#purchases li{margin:8px 0}#error{color:#efb7ac;min-height:24px}.result-note{font-size:13px}#copyStatus{color:var(--muted);font-size:13px}@media(max-width:650px){.stats{grid-template-columns:1fr}.stock-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style></head><body><main class="wrap">
+<nav class="site-nav" aria-label="เมนูหลัก"><a href="./index.html">⚔ ALBION TOOLS</a><a href="./ore-calculator/index.html">หลอมแร่</a><a href="./stone-calculator.html" aria-current="page">แปรรูปหิน</a><a href="./crafting-calculator/index.html">คราฟไอเทม</a><a href="./cheap-farm-stt.html">เซ็ต STT 8.6</a></nav>
+<header class="intro"><h1>🪨 Stone → Block Calculator</h1><p>กรอกหินที่มี แล้วดูว่าต้องซื้อ Block อะไรเพิ่ม รวม Block ที่ผลิตได้เพื่อนำไปใช้ต่อจาก Tier ต่ำไปสูง</p></header>
+<div class="callout"><strong>หินมีจุด → ได้ Block ธรรมดามากขึ้น</strong><p>.0 ได้ 1 · .1 ได้ 2 · .2 ได้ 4 · .3 ได้ 8 ก้อนต่อครั้ง และใช้ Block ของ Tier ก่อนหน้าจำนวนเท่ากับผลผลิต ไม่มี Block แบบมีจุด</p></div>
+<form id="stoneForm"><section class="panel"><h2>จำนวนหินที่มี</h2><div class="scroll"><table class="stone-table"><caption style="text-align:left;color:var(--muted);padding-bottom:12px">T2–T3 ใช้หินธรรมดา · T4–T8 รองรับ .0 ถึง .3</caption><thead><tr><th scope="col">Tier / หิน</th><th scope="col">.0</th><th scope="col">.1</th><th scope="col">.2</th><th scope="col">.3</th></tr></thead><tbody id="stoneInputs"></tbody></table></div></section>
+<section class="panel"><details><summary>มี Block อยู่แล้ว? กรอกเพื่อลดจำนวนที่ต้องซื้อ</summary><p>กรอกเฉพาะ Block ที่มีอยู่ในกระเป๋าหรือคลัง โปรแกรมจะบวก Block ที่ผลิตจากหินด้านบนให้อัตโนมัติ</p><div id="stockInputs" class="stock-grid"></div></details><div class="actions"><button type="submit">คำนวณ Block ที่ต้องซื้อ</button><button id="clear" type="button" class="secondary">ล้างข้อมูล</button></div><p id="error" role="alert"></p><p class="result-note">คำนวณก่อนการคืนวัตถุดิบ (RRR = 0%) ไม่วนใช้หินที่คืน ไม่ใช้สูตร Rockheart และไม่รวม Focus หรือค่าธรรมเนียม หินที่ไม่ครบหนึ่งสูตรจะเหลือไว้</p></section></form>
+<section class="panel" aria-labelledby="resultHeading"><h2 id="resultHeading">ผลการคำนวณ</h2><div class="stats" aria-live="polite"><article><span>Block ที่ต้องซื้อเพิ่ม</span><strong id="buyTotal">0</strong><small>ก้อน</small></article><article><span>Block ที่ผลิตทั้งหมด</span><strong id="madeTotal">0</strong><small>รวมก้อนที่นำไปใช้ต่อ Tier ถัดไป</small></article><article><span>หินที่กรอกทั้งหมด</span><strong id="stoneTotal">0</strong><small>หน่วย</small></article></div><h3>รายการซื้อ</h3><ul id="purchases"></ul><div class="actions"><button id="copy" type="button" class="secondary">คัดลอกรายการซื้อ</button></div><p id="copyStatus" role="status"></p><h3>การใช้ Block แต่ละ Tier</h3><div class="scroll"><table><thead><tr><th scope="col">Block</th><th scope="col">มีอยู่</th><th scope="col">ผลิตได้</th><th scope="col">ซื้อเพิ่ม</th><th scope="col">ใช้ต่อ Tier ถัดไป</th><th scope="col">เหลือสุดท้าย</th></tr></thead><tbody id="resultBody"></tbody></table></div><p id="leftover" class="result-note"></p></section>
+<section class="panel" aria-labelledby="recipeHeading"><h2 id="recipeHeading">สูตรการผลิตที่ Stonemason</h2><p>สูตรต่อการผลิต 1 ครั้ง สำหรับหิน .0 ก่อนคิดการคืนวัตถุดิบ</p><div class="scroll"><table><thead><tr><th scope="col">ผลผลิต</th><th scope="col">หินที่ใช้</th><th scope="col">Block ที่ใช้</th><th scope="col">ได้</th></tr></thead><tbody id="recipeBody"></tbody></table></div><p>ตัวอย่าง 4.2: 2 Rare Travertine + 4 Sandstone Block → 4 Travertine Block<br>ตัวอย่าง 8.3: 5 Exceptional Marble + 8 Basalt Block → 8 Marble Block</p><h3>แหล่งอ้างอิงสูตร</h3><p class="result-note">ตรวจสูตรเมื่อ 11 ธันวาคม 2026 จาก <a href="https://github.com/ao-data/ao-bin-dumps/blob/3452b690fb17a56934ae7bb0ddfec8efa4c70957/items.json" target="_blank" rel="noopener noreferrer">ข้อมูลไฟล์เกม Albion — ao-data/ao-bin-dumps (items.json)</a> ซึ่งชุมชนสกัดจากไฟล์เกม ไม่ใช่เว็บไซต์ทางการ โดยใช้รายการ T2_STONEBLOCK ถึง T8_STONEBLOCK และสูตรที่ไม่มี Rockheart</p><p class="result-note">อ้างอิงคำอธิบายหินมีจุดจาก <a href="https://forum.albiononline.com/index.php/Thread/121453-Testserver-Patch-Notes-Queen-Update/" target="_blank" rel="noopener noreferrer">Albion Online Forum — Queen Update: Enchanted Stone</a> · สูตรอาจเปลี่ยนได้เมื่อเกมอัปเดต</p></section>
+<footer>Albion Adventurer Tools · Stone → Block · คำนวณในเบราว์เซอร์ ไม่ส่งจำนวนหินของคุณไปเซิร์ฟเวอร์</footer></main>
+<script>'use strict';
+const stoneTiers = [
+ {tier:2,name:'Limestone',cost:1}, {tier:3,name:'Sandstone',cost:2},
+ {tier:4,name:'Travertine',cost:2}, {tier:5,name:'Granite',cost:3},
+ {tier:6,name:'Slate',cost:4}, {tier:7,name:'Basalt',cost:5}, {tier:8,name:'Marble',cost:5}
+];
+function calculateStone(stones={}, stock={}) {
+ const count=value=>{const n=Number(value||0);if(!Number.isSafeInteger(n)||n<0||n>1000000000)throw new Error('กรอกจำนวนเต็มตั้งแต่ 0 ถึง 1,000,000,000');return n;};
+ const rows=stoneTiers.map(t=>({...t,stock:count(stock[t.tier]),made:0,used:0,buy:0,left:0,raw:0,remaining:[]}));
+ for(let i=0;i<rows.length;i++){
+  const row=rows[i];
+  for(let e=0;e<=(row.tier<4?0:3);e++){
+   const raw=count(stones[`${row.tier}.${e}`]);const crafts=Math.floor(raw/row.cost);
+   row.raw+=raw;row.made+=crafts*(2**e);
+   if(raw%row.cost)row.remaining.push({enchant:e,quantity:raw%row.cost});
+  }
+  if(i){const previous=rows[i-1],need=row.made,available=previous.stock+previous.made;
+   previous.used=need;previous.buy=Math.max(0,need-available);previous.left=Math.max(0,available-need);
+  }
+  row.left=row.stock+row.made;
+ }
+ return {rows,totalRaw:rows.reduce((n,r)=>n+r.raw,0),totalMade:rows.reduce((n,r)=>n+r.made,0),totalBuy:rows.reduce((n,r)=>n+r.buy,0)};
+}
+if(typeof module!=='undefined')module.exports={stoneTiers,calculateStone};
+
+const $=id=>document.getElementById(id);const fmt=n=>n.toLocaleString('en-US');let shoppingText='';
+for(const t of stoneTiers){
+ const tr=document.createElement('tr');tr.innerHTML=`<th scope="row">T${t.tier} · ${t.name}</th>`+[0,1,2,3].map(e=>t.tier<4&&e?'<td class="disabled-cell" aria-label="ไม่มีหินระดับจุดนี้">—</td>':`<td><input type="number" min="0" max="1000000000" step="1" value="0" data-stone="${t.tier}.${e}" aria-label="${t.name} .${e}"></td>`).join('');$('stoneInputs').append(tr);
+ const label=document.createElement('label');label.innerHTML=`T${t.tier} ${t.name} Block<input type="number" min="0" max="1000000000" step="1" value="0" data-stock="${t.tier}" aria-label="${t.name} Block ที่มีอยู่">`;$('stockInputs').append(label);
+ const recipe=document.createElement('tr');recipe.innerHTML=`<th scope="row">T${t.tier} ${t.name} Block</th><td>${t.cost} ${t.name}</td><td>${t.tier===2?'ไม่ใช้':`1 ${stoneTiers.find(x=>x.tier===t.tier-1).name} Block`}</td><td>1</td>`;$('recipeBody').append(recipe);
+}
+function render(){
+ $('copyStatus').textContent='';$('error').textContent='';
+ if(!$('stoneForm').checkValidity()){$('error').textContent='กรอกจำนวนเต็มตั้งแต่ 0 ถึง 1,000,000,000';shoppingText='';$('copy').disabled=true;return;}
+ try{const stones={},stock={};document.querySelectorAll('[data-stone]').forEach(i=>stones[i.dataset.stone]=i.value);document.querySelectorAll('[data-stock]').forEach(i=>stock[i.dataset.stock]=i.value);const result=calculateStone(stones,stock);
+ $('buyTotal').textContent=fmt(result.totalBuy);$('madeTotal').textContent=fmt(result.totalMade);$('stoneTotal').textContent=fmt(result.totalRaw);
+ const buys=result.rows.filter(r=>r.buy);$('purchases').innerHTML=buys.length?buys.map(r=>`<li>T${r.tier} ${r.name} Block: <strong>${fmt(r.buy)}</strong> ก้อน</li>`).join(''):'<li>ไม่มี Block ที่ต้องซื้อเพิ่ม</li>';
+ shoppingText=buys.length?buys.map(r=>`T${r.tier} ${r.name} Block: ${fmt(r.buy)}`).join('\n'):'ไม่มี Block ที่ต้องซื้อเพิ่ม';$('copy').disabled=false;
+ $('resultBody').innerHTML=result.rows.map(r=>`<tr><th scope="row">T${r.tier} ${r.name} Block</th><td>${fmt(r.stock)}</td><td>${fmt(r.made)}</td><td>${fmt(r.buy)}</td><td>${fmt(r.used)}</td><td>${fmt(r.left)}</td></tr>`).join('');
+ const remains=result.rows.flatMap(r=>r.remaining.map(x=>`${r.name} .${x.enchant}: ${fmt(x.quantity)}`));$('leftover').textContent=remains.length?'หินที่เหลือเพราะไม่ครบหนึ่งสูตร: '+remains.join(' · '):'ไม่มีหินเศษที่เหลือจากสูตร';
+ }catch(e){$('error').textContent=e.message;shoppingText='';$('copy').disabled=true;}
+}
+$('stoneForm').addEventListener('submit',e=>{e.preventDefault();render();});$('stoneForm').addEventListener('input',render);
+$('clear').addEventListener('click',()=>{$('stoneForm').reset();render();});
+$('copy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(shoppingText);$('copyStatus').textContent='คัดลอกรายการซื้อแล้ว';}catch{$('copyStatus').textContent=shoppingText;}});render();
+</script></body></html>
